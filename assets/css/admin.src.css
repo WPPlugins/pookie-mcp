@@ -1,0 +1,599 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Scoped base layer.
+ *
+ * Preflight is off, because Preflight is a global reset and we cannot reset
+ * wp-admin. Two of its jobs still have to be done, inside our own root only.
+ *
+ * The first is the one that silently breaks every border in the plugin: with
+ * Preflight off, `pkmcp-border` sets border-width and nothing sets border-style,
+ * which defaults to none. The border does not render, the class list looks
+ * correct, and nothing anywhere reports a problem.
+ */
+@layer base {
+	.pkmcp-tw *,
+	.pkmcp-tw *::before,
+	.pkmcp-tw *::after {
+		border-style: solid;
+		border-width: 0;
+		box-sizing: border-box;
+	}
+
+	.pkmcp-tw {
+		color: #1c1917;
+		font-size: 14px;
+		line-height: 1.6;
+	}
+
+	/*
+	 * Nothing animates past 260ms, and everything stops for somebody who has
+	 * asked for less motion. Transforms are removed rather than shortened,
+	 * because a 0.01ms transform is still a transform.
+	 */
+	@media ( prefers-reduced-motion: reduce ) {
+		.pkmcp-tw *,
+		.pkmcp-tw *::before,
+		.pkmcp-tw *::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+
+		.pkmcp-tw *:active {
+			transform: none !important;
+		}
+	}
+}
+
+@layer components {
+
+	/*
+	 * Buttons.
+	 *
+	 * Every variant ships hover, active, focus-visible, disabled and loading.
+	 * A resting state alone is not a component. Text colour is re-declared on
+	 * every state rather than inherited, because WordPress admin restyles
+	 * anchor colours on hover, focus and active and would otherwise win.
+	 */
+	.pkmcp-tw .pkmcp-btn {
+		@apply pkmcp-inline-flex pkmcp-items-center pkmcp-justify-center pkmcp-gap-2;
+		@apply pkmcp-h-9 pkmcp-px-4 pkmcp-rounded-md pkmcp-text-body pkmcp-font-medium;
+		@apply pkmcp-no-underline pkmcp-cursor-pointer pkmcp-select-none;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	.pkmcp-tw .pkmcp-btn:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-2;
+	}
+
+	/*
+	 * Touch targets, on touch devices only.
+	 *
+	 * The 44 pixel rule is a finger rule. wp-admin is overwhelmingly a mouse
+	 * and keyboard place, and its own buttons are around 36 pixels tall, so
+	 * making ours 44 everywhere would leave them looking oversized beside every
+	 * core button on the same screen and next to nothing else in the admin.
+	 *
+	 * A coarse pointer is the real signal: a finger, or a pen. Where there is
+	 * one, everything clickable grows to 44 and the small controls get padding
+	 * until they reach it. The visual size is unchanged for a mouse.
+	 *
+	 * WCAG 2.2 asks for 24 by 24, which the mouse sizes already clear.
+	 */
+	@media ( pointer: coarse ) {
+		.pkmcp-tw .pkmcp-btn {
+			height: 44px;
+			padding-left: 20px;
+			padding-right: 20px;
+		}
+
+		.pkmcp-tw .pkmcp-filter,
+		.pkmcp-tw .pkmcp-radio,
+		.pkmcp-tw .pkmcp-conversation,
+		.pkmcp-tw .pkmcp-disclosure > summary,
+		.pkmcp-tw .pkmcp-disclosure-row > summary {
+			min-height: 44px;
+			padding-top: 10px;
+			padding-bottom: 10px;
+		}
+
+		.pkmcp-tw .pkmcp-row {
+			padding-top: 16px;
+			padding-bottom: 16px;
+		}
+
+		.pkmcp-tw input[type='text'],
+		.pkmcp-tw input[type='search'],
+		.pkmcp-tw textarea {
+			min-height: 44px;
+		}
+
+		/*
+		 * A short filter is still a target. "All" is four characters wide and
+		 * would be 40 pixels without this, which is the one place in the design
+		 * where the label is shorter than the finger.
+		 */
+		.pkmcp-tw .pkmcp-filter {
+			min-width: 44px;
+		}
+
+		/*
+		 * Native checkboxes and radios stay their own size on purpose. Each one
+		 * is wrapped in a label that is itself the target and already clears 44,
+		 * which is the accessible pattern: growing the input instead would give
+		 * two overlapping hit areas and a control that no longer looks like the
+		 * one WordPress draws everywhere else.
+		 */
+	}
+
+	.pkmcp-tw .pkmcp-btn:disabled,
+	.pkmcp-tw .pkmcp-btn[aria-disabled='true'] {
+		@apply pkmcp-opacity-45 pkmcp-cursor-not-allowed;
+	}
+
+	.pkmcp-tw .pkmcp-btn:not( :disabled ):active {
+		transform: translateY( 1px );
+	}
+
+	/* Primary is 44px, because it is the one target anybody reaches for. */
+	.pkmcp-tw .pkmcp-btn-primary {
+		@apply pkmcp-h-11 pkmcp-bg-primary pkmcp-text-white;
+	}
+
+	.pkmcp-tw .pkmcp-btn-primary:hover,
+	.pkmcp-tw .pkmcp-btn-primary:focus,
+	.pkmcp-tw .pkmcp-btn-primary:active {
+		@apply pkmcp-bg-primary-hover pkmcp-text-white;
+	}
+
+	.pkmcp-tw .pkmcp-btn-secondary {
+		@apply pkmcp-bg-surface pkmcp-text-ink pkmcp-border pkmcp-border-edge;
+	}
+
+	.pkmcp-tw .pkmcp-btn-secondary:hover,
+	.pkmcp-tw .pkmcp-btn-secondary:focus,
+	.pkmcp-tw .pkmcp-btn-secondary:active {
+		@apply pkmcp-bg-sunken pkmcp-text-ink;
+	}
+
+	.pkmcp-tw .pkmcp-btn-ghost {
+		@apply pkmcp-bg-transparent pkmcp-text-muted;
+	}
+
+	.pkmcp-tw .pkmcp-btn-ghost:hover,
+	.pkmcp-tw .pkmcp-btn-ghost:focus,
+	.pkmcp-tw .pkmcp-btn-ghost:active {
+		@apply pkmcp-bg-sunken pkmcp-text-ink;
+	}
+
+	/* Status pills carry state. They are never controls. */
+	.pkmcp-tw .pkmcp-pill {
+		@apply pkmcp-inline-flex pkmcp-items-center pkmcp-gap-1;
+		@apply pkmcp-rounded-full pkmcp-px-2 pkmcp-py-0.5 pkmcp-text-meta pkmcp-whitespace-nowrap;
+	}
+
+	.pkmcp-tw .pkmcp-pill-pass {
+		@apply pkmcp-bg-success-tint pkmcp-text-success;
+	}
+
+	.pkmcp-tw .pkmcp-pill-warn {
+		@apply pkmcp-bg-warning-tint pkmcp-text-warning;
+	}
+
+	.pkmcp-tw .pkmcp-pill-fail {
+		@apply pkmcp-bg-danger-tint pkmcp-text-danger;
+	}
+
+	/*
+	 * A neutral pill, for a fact that is neither good news nor a warning.
+	 * Seven amber pills down one list reads as seven problems; "needs a key" is
+	 * not a problem, it is which of two paths you are on.
+	 */
+	.pkmcp-tw .pkmcp-pill-note {
+		@apply pkmcp-bg-sunken pkmcp-text-muted;
+	}
+
+	.pkmcp-tw .pkmcp-card {
+		@apply pkmcp-bg-surface pkmcp-border pkmcp-border-hairline pkmcp-rounded-md pkmcp-shadow-card;
+	}
+
+	/*
+	 * Rows, not cards. A card is for something somebody decides about; a
+	 * detected fact gets a row. This is what stops a diagnostics screen
+	 * becoming a wall of identical tiles.
+	 */
+	.pkmcp-tw .pkmcp-row {
+		@apply pkmcp-flex pkmcp-items-start pkmcp-gap-4 pkmcp-px-6 pkmcp-py-3;
+		@apply pkmcp-border-b pkmcp-border-hairline;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	.pkmcp-tw .pkmcp-row:last-child {
+		@apply pkmcp-border-b-0;
+	}
+
+	.pkmcp-tw .pkmcp-row:hover {
+		@apply pkmcp-bg-sunken;
+	}
+
+	/*
+	 * A row that is itself the disclosure.
+	 *
+	 * Used where opening the row is the only thing to do with it. The
+	 * alternative, a small "What is sent" link inside every row, puts the same
+	 * five words on the screen four times, and several items differing only by
+	 * nothing at all is the loudest tell that a screen was generated rather
+	 * than written. Making the row the control removes the repeated label and
+	 * gives a target the width of the card rather than the width of a phrase.
+	 */
+	.pkmcp-tw .pkmcp-disclosure-row {
+		@apply pkmcp-border-b pkmcp-border-hairline;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure-row:last-child {
+		@apply pkmcp-border-b-0;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure-row > summary {
+		@apply pkmcp-flex pkmcp-items-start pkmcp-gap-4 pkmcp-px-6 pkmcp-py-3 pkmcp-cursor-pointer;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+		list-style: none;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure-row > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure-row > summary:hover {
+		@apply pkmcp-bg-sunken;
+	}
+
+	/*
+	 * No ring offset here. The summary spans the full width of the card, so an
+	 * offset ring would be drawn outside it and clipped by the rounded corner.
+	 */
+	.pkmcp-tw .pkmcp-disclosure-row > summary:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-inset pkmcp-ring-primary;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure-row[open] > summary .pkmcp-chevron {
+		transform: rotate( 90deg );
+	}
+
+	.pkmcp-tw .pkmcp-code {
+		@apply pkmcp-font-mono pkmcp-text-code pkmcp-text-muted pkmcp-tabular-nums;
+	}
+
+	/*
+	 * Disclosure. The marker is removed and replaced, because the default
+	 * triangle is not consistent across browsers and cannot be given a focus
+	 * ring of its own.
+	 */
+	.pkmcp-tw .pkmcp-disclosure > summary {
+		@apply pkmcp-inline-flex pkmcp-items-center pkmcp-gap-1 pkmcp-cursor-pointer;
+		@apply pkmcp-text-meta pkmcp-text-muted pkmcp-rounded-sm pkmcp-py-1;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+		list-style: none;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure > summary:hover {
+		@apply pkmcp-text-ink;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure > summary:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-2;
+	}
+
+	.pkmcp-tw .pkmcp-disclosure[open] > summary .pkmcp-chevron {
+		transform: rotate( 90deg );
+	}
+
+	/*
+	 * Full change on a proposal. Core's revisions stylesheet draws the diff
+	 * table; this only bounds it, so one long body cannot push the Apply and
+	 * Reject buttons of every later proposal off the screen.
+	 */
+	.pkmcp-tw .pkmcp-full-diff {
+		@apply pkmcp-mt-2 pkmcp-rounded-md pkmcp-border pkmcp-border-hairline pkmcp-bg-surface;
+		max-height: 28rem;
+		overflow: auto;
+	}
+
+	.pkmcp-tw .pkmcp-full-diff table.diff {
+		margin: 0;
+	}
+
+	/*
+	 * Choice card.
+	 *
+	 * The whole card is the affordance, not a checkmark inside it, so the
+	 * radio is visually hidden rather than removed: it still carries the
+	 * keyboard behaviour, the accessible name and the group semantics that a
+	 * div with a click handler would have to reinvent badly.
+	 *
+	 * Focus lives on the card through :focus-within, because the input a
+	 * person tabs to is the one they cannot see.
+	 */
+	.pkmcp-tw .pkmcp-choice {
+		@apply pkmcp-block pkmcp-cursor-pointer pkmcp-select-none;
+		@apply pkmcp-bg-surface pkmcp-border pkmcp-border-edge pkmcp-rounded-lg pkmcp-p-4;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	.pkmcp-tw .pkmcp-choice:hover {
+		@apply pkmcp-bg-cream;
+	}
+
+	.pkmcp-tw .pkmcp-choice:focus-within {
+		@apply pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-2;
+	}
+
+	/*
+	 * Selected. The server marks the card that was chosen when the page was
+	 * built; `:has()` keeps the mark correct the moment somebody picks another
+	 * one, with no JavaScript involved. A card that stays unhighlighted until
+	 * the form is submitted reads as a control that did not work.
+	 */
+	.pkmcp-tw .pkmcp-choice-on,
+	.pkmcp-tw .pkmcp-choice:has( input:checked ) {
+		@apply pkmcp-bg-primary-tint pkmcp-border-primary;
+		border-width: 2px;
+		padding: calc( 1rem - 1px );
+	}
+
+	.pkmcp-tw .pkmcp-choice:not( :has( input:checked ) ).pkmcp-choice-on {
+		@apply pkmcp-bg-surface pkmcp-border-edge;
+		border-width: 1px;
+		padding: 1rem;
+	}
+
+	/*
+	 * A starter prompt. A button, because pressing it does something, and it
+	 * looks like the message it will become rather than like a control.
+	 */
+	.pkmcp-tw .pkmcp-suggest {
+		@apply pkmcp-text-left pkmcp-cursor-pointer pkmcp-w-full;
+		@apply pkmcp-bg-sunken pkmcp-border pkmcp-border-hairline pkmcp-rounded-md;
+		@apply pkmcp-px-4 pkmcp-py-2 pkmcp-text-body pkmcp-text-ink;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	.pkmcp-tw .pkmcp-suggest:hover {
+		@apply pkmcp-bg-cream pkmcp-border-edge;
+	}
+
+	.pkmcp-tw .pkmcp-suggest:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-2;
+	}
+
+	.pkmcp-tw .pkmcp-suggest:active {
+		transform: translateY( 1px );
+	}
+
+	/*
+	 * One saved conversation in the list beside the composer.
+	 *
+	 * A block rather than an inline link, so the target is the width of the row
+	 * rather than the width of whatever the conversation happened to be called.
+	 * "Untitled" is nine characters and was a 49 pixel target.
+	 */
+	.pkmcp-tw .pkmcp-conversation {
+		@apply pkmcp-block pkmcp-no-underline pkmcp-rounded-sm pkmcp-px-2 pkmcp-py-1;
+		@apply pkmcp-text-muted pkmcp-truncate;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	.pkmcp-tw .pkmcp-conversation:hover,
+	.pkmcp-tw .pkmcp-conversation:focus,
+	.pkmcp-tw .pkmcp-conversation:active {
+		@apply pkmcp-bg-sunken pkmcp-text-ink;
+	}
+
+	.pkmcp-tw .pkmcp-conversation:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-2;
+	}
+
+	/*
+	 * A filter.
+	 *
+	 * Four of them sit together on History, which is one more than the three
+	 * this project caps a group at. The cap is about competing choices, and
+	 * these do not compete: they are four views of one list, only one can be on,
+	 * and the one that is on says so. Miller's law is not a word count.
+	 *
+	 * A link, never a button, because each one is a real URL somebody can keep.
+	 */
+	.pkmcp-tw .pkmcp-filter {
+		@apply pkmcp-inline-flex pkmcp-items-center pkmcp-gap-1.5 pkmcp-no-underline;
+		@apply pkmcp-rounded-md pkmcp-px-3 pkmcp-py-1 pkmcp-text-meta pkmcp-text-muted;
+		@apply pkmcp-border pkmcp-border-transparent;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	/*
+	 * Colour is re-declared on every state. WordPress admin ships
+	 * a:hover { color: <scheme blue> } at specificity (0,1,1), which outranks a
+	 * plain utility class and repaints these mid-hover.
+	 */
+	.pkmcp-tw .pkmcp-filter:hover,
+	.pkmcp-tw .pkmcp-filter:focus,
+	.pkmcp-tw .pkmcp-filter:active {
+		@apply pkmcp-bg-sunken pkmcp-text-ink;
+	}
+
+	.pkmcp-tw .pkmcp-filter:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-2;
+	}
+
+	.pkmcp-tw .pkmcp-filter-on,
+	.pkmcp-tw .pkmcp-filter-on:hover,
+	.pkmcp-tw .pkmcp-filter-on:focus,
+	.pkmcp-tw .pkmcp-filter-on:active {
+		@apply pkmcp-bg-primary-tint pkmcp-border-primary pkmcp-text-ink pkmcp-font-medium;
+	}
+
+	/*
+	 * One option in a small group of them.
+	 *
+	 * The radio keeps its native appearance, because a hand-drawn one has to
+	 * reinvent the focus ring, the checked state and the group semantics, and
+	 * usually reinvents two of the three badly. The label is what gets styled,
+	 * and it carries the hit target so the text is clickable too.
+	 */
+	.pkmcp-tw .pkmcp-radio {
+		@apply pkmcp-inline-flex pkmcp-items-center pkmcp-gap-1.5 pkmcp-cursor-pointer;
+		@apply pkmcp-rounded-sm pkmcp-px-2 pkmcp-py-1 pkmcp-text-body pkmcp-text-ink;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+	}
+
+	.pkmcp-tw .pkmcp-radio:hover {
+		@apply pkmcp-bg-sunken;
+	}
+
+	.pkmcp-tw .pkmcp-radio:focus-within {
+		@apply pkmcp-bg-sunken pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-offset-1;
+	}
+
+	/* A waiting dot. Ambient, so it breathes rather than spins. */
+	.pkmcp-tw .pkmcp-dot {
+		@apply pkmcp-inline-block pkmcp-w-2 pkmcp-h-2 pkmcp-rounded-full pkmcp-bg-primary pkmcp-shrink-0;
+		animation: pkmcp-pulse 1.6s ease-in-out infinite;
+	}
+
+	/*
+	 * A guide row. A disclosure, not a choice: the whole row opens, and nothing
+	 * about opening one closes another, because somebody comparing two setups
+	 * should be able to see both.
+	 */
+	.pkmcp-tw .pkmcp-guide-row {
+		@apply pkmcp-flex pkmcp-items-center pkmcp-gap-3 pkmcp-px-4 pkmcp-py-3 pkmcp-cursor-pointer;
+		@apply pkmcp-transition-colors pkmcp-duration-state pkmcp-ease-out;
+		list-style: none;
+	}
+
+	.pkmcp-tw .pkmcp-guide-row::-webkit-details-marker {
+		display: none;
+	}
+
+	.pkmcp-tw .pkmcp-guide-row:hover {
+		@apply pkmcp-bg-sunken;
+	}
+
+	.pkmcp-tw .pkmcp-guide-row:focus-visible {
+		@apply pkmcp-outline-none pkmcp-ring-2 pkmcp-ring-primary pkmcp-ring-inset;
+	}
+
+	.pkmcp-tw .pkmcp-guide[open] > .pkmcp-guide-row {
+		@apply pkmcp-bg-sunken;
+	}
+
+	.pkmcp-tw .pkmcp-guide[open] > .pkmcp-guide-row .pkmcp-chevron {
+		transform: rotate( 90deg );
+	}
+
+	/*
+	 * The mark.
+	 *
+	 * Rings travel outward while something is running and inward while it is
+	 * being taken back, so undo is this animation reversed. Only transform and
+	 * opacity are animated, and every loop stops for anybody who has asked for
+	 * less motion; the success beat becomes an instant state change rather than
+	 * a shortened one.
+	 */
+	.pkmcp-tw .pkmcp-pookie {
+		@apply pkmcp-inline-block pkmcp-shrink-0 pkmcp-align-middle;
+	}
+
+	.pkmcp-tw .pkmcp-pookie svg {
+		overflow: visible;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-ring {
+		transform-origin: 24px 23px;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-idle .pkmcp-pookie-ring-2 {
+		opacity: 0;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-idle .pkmcp-pookie-body {
+		animation: pkmcp-breathe 4s ease-in-out infinite;
+		transform-origin: 24px 29px;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-working .pkmcp-pookie-ring-1 {
+		animation: pkmcp-travel-out 1.2s ease-out infinite;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-working .pkmcp-pookie-ring-2 {
+		animation: pkmcp-travel-out 1.2s ease-out infinite .3s;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-undoing .pkmcp-pookie-ring-1 {
+		animation: pkmcp-travel-in 1.2s ease-out infinite;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-undoing .pkmcp-pookie-ring-2 {
+		animation: pkmcp-travel-in 1.2s ease-out infinite .3s;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-done .pkmcp-pookie-body {
+		animation: pkmcp-settle 260ms cubic-bezier( .34, 1.56, .64, 1 ) 1;
+		transform-origin: 24px 29px;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-blocked .pkmcp-pookie-ring-1 {
+		stroke-dasharray: 6 7;
+	}
+
+	.pkmcp-tw .pkmcp-pookie-blocked .pkmcp-pookie-ring-2,
+	.pkmcp-tw .pkmcp-pookie-quiet .pkmcp-pookie-ring,
+	.pkmcp-tw .pkmcp-pookie-done .pkmcp-pookie-ring-2 {
+		opacity: 0;
+	}
+
+	.pkmcp-tw .pkmcp-chevron {
+		@apply pkmcp-transition-transform pkmcp-duration-panel;
+		transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	}
+}
+
+/*
+ * Keyframes.
+ *
+ * Outside @layer components on purpose: keyframes are not utilities and do not
+ * take part in the cascade the layers exist to order.
+ */
+@keyframes pkmcp-breathe {
+	0%, 100% { transform: scale( 1 ); }
+	50% { transform: scale( 1.04 ); }
+}
+
+@keyframes pkmcp-travel-out {
+	0% { transform: scale( .72 ); opacity: .7; }
+	100% { transform: scale( 1.12 ); opacity: 0; }
+}
+
+@keyframes pkmcp-travel-in {
+	0% { transform: scale( 1.12 ); opacity: 0; }
+	40% { opacity: .7; }
+	100% { transform: scale( .72 ); opacity: .7; }
+}
+
+@keyframes pkmcp-settle {
+	0% { transform: scale( .86 ); }
+	100% { transform: scale( 1 ); }
+}
+
+@keyframes pkmcp-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: .35; }
+}

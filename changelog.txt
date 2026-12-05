@@ -1,0 +1,21 @@
+=== Pookie MCP changelog ===
+
+The current release is listed in readme.txt, which is what the plugin page shows.
+
+== Changelog ==
+
+= 1.0.3 =
+* The connection endpoint opens and closes its output buffer in one place, so a request made inside another request, or an error while a request is served, can no longer leave a buffer open.
+* The agent account is refused if any capability beyond its role's three is stored on it, or if a filter grants it a capability that could publish, delete, read private content or change the site.
+* For the agent account, listing posts, pages and images counts only content it is allowed to open, and a search no longer matches inside password-protected posts written by someone else.
+* Turning the connection on needs the same permissions as creating one.
+* The Tailwind configuration ships with the admin stylesheet's source, so the stylesheet can be rebuilt from the plugin.
+
+= 1.0.2 =
+* "Tested up to" is declared only in readme.txt, as WordPress.org asks. No change to what the plugin does.
+
+= 1.0.1 =
+* One naming standard across the code: every setting, table, hook, capability and style uses the `pkmcp` prefix. No change to what the plugin does.
+
+= 1.0.0 =
+* Initial public release. Versions before 1.0.0 were private development builds and were never published.
